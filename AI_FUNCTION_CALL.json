@@ -8,7 +8,7 @@
       "type": "function",
       "function": {
         "name": "subtitle_calibration_align",
-        "description": "基于原始 TXT 文稿对 AI 识别生成的 SRT 字幕进行逐字校准，输出 100% 与文稿一致的校准后 SRT 字幕（时间轴精准对齐，可直接使用，也可用 utils/ 工具转 LRC）。注意：本工具依赖原始文稿输入，不做纯音频波形对齐。适用于有完整文稿的有声书、课程、TTS 音频的字幕校对场景。调用前强烈建议先用仓库 utils/srt_txt_precheck.py 对输入做本地预检（零配额），退出码 0（全绿档）再调用。",
+        "description": "基于原始 TXT 文稿对 AI 识别生成的 SRT 字幕进行逐字校准，输出 100% 与文稿一致的校准后 SRT 字幕（时间轴精准对齐，可直接使用，也可用 utils/ 工具转 LRC）。注意：本工具依赖原始文稿输入，不做纯音频波形对齐。适用于有完整文稿的有声书、课程、TTS 音频的字幕校对场景。调用前强烈建议先用仓库 utils/srt_txt_precheck.py 对输入做本地预检（零配额），退出码 0（全绿档）再调用。每个响应都带 X-API-Version 响应头（如 1.1.0; updated=2026-12-02），与本文件 api_version 不一致时先更新文档再调用。",
         "parameters": {
           "type": "object",
           "properties": {
@@ -38,6 +38,20 @@
 
   "api_base_url": "https://api.yzbch.cn/v1",
   "api_base_url_alt": "https://api.666082.xyz/v1",
+
+  "api_version": "1.1.0",
+  "api_version_updated": "2026-12-02",
+  "api_docs": [
+    "https://www.yzbch.cn/api-doc.md",
+    "https://www.666082.xyz/api-doc.md"
+  ],
+  "response_headers": {
+    "X-API-Version": "1.1.0; updated=2026-12-02  —— 所有响应都带，含错误与 gzip；按 ';' 切开取前半为版本号",
+    "X-API-Docs": "https://www.yzbch.cn/api-doc.md  —— 文档当前地址；备用见 api_docs[1]"
+  },
+  "version_in_body": "响应体里的 api_version 只出现在两处：upload_analyze 成功响应、status=completed 响应；其余读响应头",
+  "version_check": "若响应头 X-API-Version 与本文件 api_version 不一致，说明本地文档过期，按 X-API-Docs 重新拉取文档后再调用",
+
   "auth_scheme": "X-API-Key header",
   "public_api_key": "sk-vMw7Y25rAbc8NG9Wr0iNacVGKYn4xmOS6FuXDodmavpLzquJ",
   "rate_limit": {

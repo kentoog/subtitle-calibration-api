@@ -8,6 +8,10 @@
 > 在线体验: [https://www.666082.xyz/](https://www.666082.xyz/) | [https://www.yzbch.cn/](https://www.yzbch.cn/)
 >
 > 联系QQ: 136172378
+>
+> **文档版本: `1.1.0` ｜ 对应 API 版本: `1.1.0` ｜ 更新日期: `2026-12-02`**
+> 本文档主地址: https://www.yzbch.cn/api-doc.md ｜ 备用: https://www.666082.xyz/api-doc.md
+> 若响应头 `X-API-Version` 的版本号与此处不一致，说明本文档已过期，请重新拉取本文档；主地址取不到时改用备用地址。
 
 ---
 
@@ -17,6 +21,7 @@
 - [认证方式](#认证方式)
 - [调用规范（Agent 接入必读）](#调用规范agent-接入必读)
 - [请求限制](#请求限制)
+- [API 版本信息（响应头与字段）](#api-版本信息响应头与字段)
 - [错误码](#错误码)
 - [接口列表](#接口列表)
   - [上传文件](#1-上传文件)
@@ -99,6 +104,8 @@ sk-vMw7Y25rAbc8NG9Wr0iNacVGKYn4xmOS6FuXDodmavpLzquJ
 
 5. **注意步骤间延时**（详见[请求限制](#请求限制)与[完整调用流程](#完整调用流程)）：上传 → 启动 ≥1 秒，启动 → 首次轮询 ≥1 秒，轮询间隔 ≥5 秒。
 
+6. **版本自检（推荐）**：任意一次响应的头 `X-API-Version`（如 `1.1.0; updated=2026-12-02`）与本文档顶部"文档版本"不一致时，说明手上文档已过期——按响应头 `X-API-Docs` 给出的地址重新拉取文档，再继续调用。详见 [API 版本信息](#api-版本信息响应头与字段)。
+
 ---
 
 ## 请求限制
@@ -120,6 +127,45 @@ sk-vMw7Y25rAbc8NG9Wr0iNacVGKYn4xmOS6FuXDodmavpLzquJ
 
 ---
 
+## API 版本信息（响应头与字段）
+
+### 响应头（所有响应都带）
+
+| 响应头 | 示例 | 说明 |
+|--------|------|------|
+| `X-API-Version` | `1.1.0; updated=2026-12-02` | 当前 API 版本 + 发布日期（发布时写死的常量，不是实时时间） |
+| `X-API-Docs` | `https://www.yzbch.cn/api-doc.md` | 当前文档地址；备用 `https://www.666082.xyz/api-doc.md` |
+
+覆盖范围：成功响应、4xx/5xx 错误、gzip 压缩响应、文件下载、`OPTIONS` 预检，**全部带这两个头**。
+
+解析方式（按 `;` 切开，前半是版本号）：
+
+```python
+ver, _, param = resp.headers["X-API-Version"].partition(";")
+version = ver.strip()            # "1.1.0"
+updated = param.strip().split("=")[1]   # "2026-12-02"
+```
+
+### 响应体里的 `api_version`（只有两处）
+
+| 位置 | 说明 |
+|------|------|
+| `POST /api/upload_analyze` 成功响应 | 首个请求，一次即可确认服务版本 |
+| `GET /api/status/{task_id}` 且 `status == "completed"` | 结果归档自带版本，事后可追溯 |
+
+其余响应（`start_process`、`processing` 轮询、错误响应、文件下载）**body 不带该字段**，读响应头即可。
+
+### 发现版本不一致怎么办
+
+1. 把响应头 `X-API-Version` 的版本号，与手上文档顶部"文档版本"那一行比对。
+2. 不一致 → 文档过期，按 `X-API-Docs` 给出的地址重新拉取本文档。
+3. 该地址取不到 → 改用备用域名 `https://www.666082.xyz/api-doc.md`。
+4. 拉到后先看文档顶部的版本号是否已变化；没变说明命中 CDN 缓存，加任意查询参数再拉一次。
+
+> 兼容说明：新增响应头与响应字段不影响既有解析。请按**字段名**取值，不要按字段位置解析。
+
+---
+
 ## 错误码
 
 | HTTP 状态码 | 含义 | 说明 |
@@ -136,6 +182,8 @@ sk-vMw7Y25rAbc8NG9Wr0iNacVGKYn4xmOS6FuXDodmavpLzquJ
 | 503 | 服务不可用 | 服务暂时过载或维护中 |
 
 ### 错误响应格式
+
+> 错误响应同样带 `X-API-Version` / `X-API-Docs` 响应头；body 里不带 `api_version` 字段。
 
 ```json
 {
@@ -218,6 +266,7 @@ chapter1.srt ←→  chapter1.txt
 
 ```json
 {
+    "api_version": "1.1.0",
     "task_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
     "file_count": 2,
     "srt_files": ["example.srt"],
@@ -227,6 +276,7 @@ chapter1.srt ←→  chapter1.txt
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
+| `api_version` | string | 当前 API 版本（如 `1.1.0`），与响应头 `X-API-Version` 同源 |
 | `task_id` | string | 任务 ID，后续操作需要此 ID |
 | `file_count` | number | SRT 文件数量 |
 | `srt_files` | string[] | 识别到的 SRT 文件名列表 |
@@ -392,8 +442,11 @@ GET /v1/api/status/{task_id}
 
 **完成响应**
 
+> 完成态响应体额外带 `api_version`；`processing` 状态不带，读响应头即可。
+
 ```json
 {
+    "api_version": "1.1.0",
     "status": "completed",
     "completed": 2,
     "total": 2,
@@ -454,6 +507,7 @@ GET /v1/api/status/{task_id}
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
+| `api_version` | string | 当前 API 版本；**仅 `completed` 状态出现**（如 `1.1.0`） |
 | `status` | string | 任务状态：`pending` / `processing` / `completed` / `error` |
 | `completed` | number | 已完成文件数 |
 | `total` | number | 总文件数 |
@@ -509,6 +563,7 @@ curl -X POST https://api.yzbch.cn/v1/api/upload_analyze \
 响应：
 ```json
 {
+    "api_version": "1.1.0",
     "task_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
     "file_count": 1,
     "srt_files": ["example.srt"],
@@ -566,6 +621,7 @@ curl https://api.yzbch.cn/v1/api/status/a1b2c3d4-e5f6-7890-abcd-ef1234567890 \
 
 ```json
 {
+    "api_version": "1.1.0",
     "status": "completed",
     "completed": 1,
     "total": 1,

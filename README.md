@@ -7,9 +7,13 @@
 > [AI Function Call](AI_FUNCTION_CALL.json) ready for LLM / Agent integration.  
 > 🇨🇳 中文文档见下方 ↓
 
-[![API Version](https://img.shields.io/badge/API-v1.0.0-blue.svg)](https://api.yzbch.cn/v1)
+[![API Version](https://img.shields.io/badge/API-v1.1.0-blue.svg)](https://api.yzbch.cn/v1)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Status](https://img.shields.io/badge/Status-Online-brightgreen.svg)](https://www.666082.xyz/)
+
+> **文档版本: `1.1.0` ｜ 对应 API 版本: `1.1.0` ｜ 更新日期: `2026-12-02`**
+> 本文档主地址: https://www.yzbch.cn/api-doc.md ｜ 备用: https://www.666082.xyz/api-doc.md
+> 若响应头 `X-API-Version` 的版本号与此处不一致，说明本文档已过期，请重新拉取本文档。
 
 🌐 **在线体验**: [https://www.666082.xyz/](https://www.666082.xyz/) | [https://www.yzbch.cn/](https://www.yzbch.cn/)
 
@@ -91,6 +95,7 @@ sk-vMw7Y25rAbc8NG9Wr0iNacVGKYn4xmOS6FuXDodmavpLzquJ
 > - 本 API **不提供 `/api/verify_key` 等 Key 预检端点**，Key 有效性在首次上传时校验；连通性探测用 `GET /api/status/probe-connectivity`（期望 404 `Invalid task_id`，不耗额度）。
 > - **批量优先**：单次请求可携带多组 SRT+TXT 文件（≤100 文件 / 50 组，同名自动配对），不建议多次单文件发送请求，以节省资源。
 > - **建议 gzip 压缩上传**：表单附带 `compress=gzip` 字段，各文件以 gzip 压缩内容传输，服务端自动解压。
+> - **版本自检**：每个响应都带 `X-API-Version: 1.1.0; updated=2026-12-02` 与 `X-API-Docs: https://www.yzbch.cn/api-doc.md`；与本文件顶部版本行不一致时，按 `X-API-Docs` 重新拉文档。响应体里的 `api_version` 只出现在上传成功响应与 `status=completed` 响应。
 > - 详见 [API.md · 调用规范](API.md#调用规范agent-接入必读)。
 
 ### 3. 最简示例 (Python)
@@ -165,6 +170,8 @@ while True:
 | `/v1/api/status/{task_id}` | GET | 查询任务状态与结果（返回校准后的 SRT 内容）；亦可用作连通性探测 |
 
 > 详见 [API.md](API.md)（含调用规范：预检先行、无 verify_key 端点、批量优先、gzip 压缩建议）
+
+> **版本信息**：所有响应带 `X-API-Version`（`1.1.0; updated=2026-12-02`）与 `X-API-Docs`（文档地址）；响应体 `api_version` 仅出现在上传成功与 `status=completed` 两处。字段说明见 [API.md · API 版本信息](API.md#api-版本信息响应头与字段)。
 
 ---
 
